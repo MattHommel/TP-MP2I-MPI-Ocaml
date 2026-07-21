@@ -1,4 +1,4 @@
-type t = {elts : int array; mutable length : int}
+type 'a t = {elts : 'a array; mutable length : int}
 
 let make n v = {elts=Array.make n v; length = 0}
 
@@ -58,8 +58,11 @@ let shift_down h i =
                 right i
         else i 
         
-
-let take h = let r = h.elts.(0) in
+exception Empty 
+let take h = if h.length = 0 then
+                raise Empty 
+            else 
+            begin let r = h.elts.(0) in
             h.length <- h.length -1;
             h.elts.(0) <- h.elts.(length h);
             let pos = ref 0 in
@@ -67,17 +70,6 @@ let take h = let r = h.elts.(0) in
             while !new_pos <> !pos do
                 pos := !new_pos;
                 new_pos := shift_down h (!pos)
-            done ; r
+            done ; r end
 
-let print_heap h = for i=0 to h.length -1 do
-                        Printf.printf "%d\n" (take h)
-                    done
-
-
-
-let h = make 10 0 
-let _ = add 5 h
-let _ = add 8 h
-let _ = add 4 h
-let _ = add 9 h
-let _ = print_heap h
+let peek h = if h.length=0 then raise Empty else h.elts.(0)
